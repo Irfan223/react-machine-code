@@ -2,32 +2,19 @@ import { useState, useEffect } from "react";
 import { TABLE_SORT_FILTER_PROBLEM_STATEMENT, TABLE_SORT_FILTER_TITLE, TABLE_SORT_FILTER_DESCRIPTION } from "../../constants/app";
 import ProblemStatements from "../../components/problemStatements/ProblemStatements";
 import Table from "../../components/table/Table";
+import useFetch from "../../hooks/useFetch";
 
 const TableSortFilter = () => {
     const url = 'https://dummyjson.com/comments';
+    const { data, loading, error } = useFetch(url);
     const [comments, setComments] = useState([]);
     const [inputText, setInputText] = useState('');
-    const [isLoading, setLoding] = useState(false);
 
-    const getComments = async () => {
-        setLoding(true);
-        try {
-            const response = await fetch(url);
-            const data = await response.json();
-            setComments(data.comments);
-        } catch (error) {
-            console.error('Error fetching comments:', error);
-        } finally{
-            setLoding(false)
-        }
-    }
+    if (error) return <p>{error}</p>;
 
     const handleOnChange = value => {
-        setInputText(value)
+        setInputText(value);
     }
-    useEffect(() => {
-        getComments();
-    }, []);
 
     const getExtractedValue = (obj) => {
         let values = [];
@@ -43,12 +30,24 @@ const TableSortFilter = () => {
         return values
     }
     const filterComments = () => {
-        return comments.filter(item => getExtractedValue(item).some(item => item.includes(inputText)))
+        if (!inputText) return data?.comments ?? [];
+
+        const search = inputText.toLowerCase();
+
+        return [...data?.comments].filter(comment =>
+            getExtractedValue(comment).some(value =>
+                value.toLowerCase().includes(search)
+            )
+        );
     }
     useEffect(() => {
+        const newComments = data.comments;
+        setComments(newComments)
+    }, [data]);
+
+    useEffect(() => {
         setComments(filterComments());
-        console.log(inputText, comments)
-    }, [inputText])
+    }, [inputText]);
 
     return (
         <div className="problem-body">
@@ -68,7 +67,7 @@ const TableSortFilter = () => {
                         onChange={(e) => handleOnChange(e.target.value)}
                         placeholder="Search table...." />
                 </div>
-                <Table isLoading={isLoading} comments={comments} />
+                <Table loading={loading} comments={comments} />
             </div>
         </div>
     )

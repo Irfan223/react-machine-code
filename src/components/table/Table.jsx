@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { TABLE_THEADER } from "../../constants/app";
 import Skeleton from "../skeleton/Skeleton";
-const Table = ({ isLoading, comments }) => {
+const Table = ({ loading, comments }) => {
     const [isSorted, setIsSorted] = useState(null);
     const [selectedCol, setSelectedCol] = useState('');
     const [isNumber, setIsNumber] = useState(null);
     const [sortedComments, setSortedComments] = useState(comments);
-    console.log(isLoading)
 
     const handleSortByColume = (key, isNumber) => {
         setSelectedCol(key);
@@ -51,7 +50,7 @@ const Table = ({ isLoading, comments }) => {
     }
 
     useEffect(() => {
-        getSortedComments();
+        comments?.length && getSortedComments();
     }, [selectedCol, isSorted, comments])
 
     return (
@@ -66,7 +65,7 @@ const Table = ({ isLoading, comments }) => {
                 </tr>
             </thead>
             <tbody>
-                {isLoading ? (
+                {loading ? (
                     <Skeleton rows={10} cols={4} />
                 ) : (
                     sortedComments.map(({ id, likes, body, user: { fullName } }) => (
