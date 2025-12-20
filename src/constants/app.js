@@ -1,5 +1,6 @@
 export const LABEL = {
     TABLE_SORT_FILTER: "Table Sort & Filter",
+    INFINITE_SCROLL: "Infinite Scroll with Pagination"
 }
 
 export const HOME_TITLE = "React Machine Code - Practice Problems";

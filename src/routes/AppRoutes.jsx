@@ -1,13 +1,19 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Home from '../pages/home/Home';
-import TableSortFilter from '../pages/tableSortFilter/TableSortFilter';
+
+const TableSortFilter = lazy(() => import('../pages/tableSortFilter/TableSortFilter'))
+const InfiniteScrollwithPagination = lazy(() => import('../pages/infiniteScrollwithPagination/InfiniteScrollwithPagination'))
 
 const AppRoutes = () => {
     return (
-        <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/table-sort-filter" element={<TableSortFilter />} />
-        </Routes>
+        <Suspense fallback={<div>loading....</div>}>
+            <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/table-sort-filter" element={<TableSortFilter />} />
+                <Route path="infinite-scroll" element={<InfiniteScrollwithPagination />} />
+            </Routes>
+        </Suspense>
     );
 }
 
